@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-host=pickyla-coaching.xbalanced.net
+host=pickyla-coaching.xbalancedtech.top
 url="https://${host}/"
 mode="${1:-public}"
 echo "Checking ${host} (mode=${mode})"

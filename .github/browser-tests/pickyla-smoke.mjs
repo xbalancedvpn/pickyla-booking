@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, webkit, devices } from 'playwright';
 
-const base = new URL(process.env.PICKYLA_LIVE_URL || 'https://pickyla-coaching.xbalanced.net/');
+const base = new URL(process.env.PICKYLA_LIVE_URL || 'https://pickyla-coaching.xbalancedtech.top/');
 const target = process.env.BROWSER_PROFILE || 'iphone-webkit';
 const profiles = {
   'desktop-chromium': { engine: chromium, device: 'Desktop Chrome' },

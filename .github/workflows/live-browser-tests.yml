@@ -85,7 +85,7 @@ jobs:
         run: npx playwright install webkit
       - name: Check live Pickyla
         env:
-          PICKYLA_LIVE_URL: https://pickyla-coaching.xbalanced.net/
+          PICKYLA_LIVE_URL: https://pickyla-coaching.xbalancedtech.top/
           BROWSER_PROFILE: ${{ matrix.profile == 'iphone-webkit-linux' && 'iphone-webkit' || matrix.profile }}
           ARTIFACT_DIR: browser-results
         run: node .github/browser-tests/pickyla-smoke.mjs
