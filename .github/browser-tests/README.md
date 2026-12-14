@@ -1,9 +1,9 @@
 # Pickyla live browser smoke checks
-The production Pages workflow runs this read-only smoke check after each deployment and on manual workflow dispatch.
-- Desktop Chromium (Chrome engine), Android Pixel 7 Chromium emulation, iPhone 13 WebKit emulation (macOS runner).
-- Verifies current four promo cards and exact public rates, labels, icons, Trio placement, and the three-player / three-session booking form without submitting any reservation or payment.
-- Reopens the page in the same context to exercise the HTTP cache and service worker; records whether the worker actually controls the page.
-- Publishes screenshots and JSON diagnostics as GitHub Actions artifacts, retained for 7 days. A browser failure marks the workflow failed even if Pages deployment succeeded.
-- Browser emulation is not physical-device Safari and does not reproduce an existing customer's historical cache state.
-- If promo prices, active packages or the booking form intentionally change, update the expected fixtures in pickyla-smoke.mjs.
-- No tokens, admin accounts or customer information needed.
+Run automatically after a successful Pages deployment, when the test configuration changes, or manually from Actions > Pickyla Live Browser Tests > Run workflow.
+- Desktop Chromium and Android Pixel 7 Chromium on Ubuntu 24.04.
+- iPhone 13 WebKit emulation on macOS 15 and Ubuntu 24.04 (fallback while a macOS runner is unavailable).
+- Read-only checks for four promo cards, exact public rates, Trio placement, three-player / three-session form, and same-session reload.
+- Screenshots and JSON diagnostics retained for 7 days. No real reservations, payment submissions or admin credentials.
+- Test results are independent of the Pages deployment status. A test failure does not roll back production.
+- Browser emulation is not physical-device Safari and does not reproduce a customer's historical cache state.
+- Update expected fixtures in pickyla-smoke.mjs if promo pricing or active packages intentionally change.

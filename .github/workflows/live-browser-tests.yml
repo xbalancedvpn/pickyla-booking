@@ -1,0 +1,73 @@
+name: Pickyla Live Browser Tests
+
+on:
+  workflow_run:
+    workflows: ["Deploy Pickyla Preview"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - '.github/browser-tests/**'
+      - '.github/workflows/live-browser-tests.yml'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pickyla-live-browser-tests
+  cancel-in-progress: true
+
+jobs:
+  live-browser-tests:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: desktop-chromium
+            os: ubuntu-24.04
+            engine: chromium
+          - profile: android-chromium
+            os: ubuntu-24.04
+            engine: chromium
+          - profile: iphone-webkit
+            os: macos-15
+            engine: webkit
+          - profile: iphone-webkit-linux
+            os: ubuntu-24.04
+            engine: webkit
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test dependency
+        run: npm install --no-save --package-lock=false playwright@1.56.1
+      - name: Install browser on Linux
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Install WebKit on macOS
+        if: runner.os == 'macOS'
+        run: npx playwright install webkit
+      - name: Check live Pickyla
+        env:
+          PICKYLA_LIVE_URL: https://pickyla-coaching.xbalanced.net/
+          BROWSER_PROFILE: ${{ matrix.profile == 'iphone-webkit-linux' && 'iphone-webkit' || matrix.profile }}
+          ARTIFACT_DIR: browser-results
+        run: node .github/browser-tests/pickyla-smoke.mjs
+      - name: Upload browser screenshots and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pickyla-${{ matrix.profile }}-${{ github.run_id }}
+          path: browser-results/
+          if-no-files-found: warn
+          retention-days: 7
