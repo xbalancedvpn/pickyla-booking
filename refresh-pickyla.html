@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Refresh Pickyla</title><style>body{background:#141414;color:#fff;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0}main{max-width:420px;padding:24px;text-align:center}button,a{background:#f5c400;color:#111;border:0;border-radius:10px;padding:14px 20px;font-weight:700;text-decoration:none;display:inline-block;margin:8px}p{line-height:1.6;color:#ddd}</style></head><body><main><h1>Refresh Pickyla</h1><p>Reload the latest coaching packages. This clears only Pickyla's offline website files. Bookings, payments and account records are not deleted.</p><p id="status" role="status">Tap below to update the website.</p><button id="refresh" type="button">Refresh Pickyla</button><a href="./index.html?release=28trio3#programs">Open Programs</a></main><script>
+document.getElementById("refresh").onclick=async function(){
+ this.disabled=true;document.getElementById("status").textContent="Refreshing website files...";
+ try{
+  if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();const scope=new URL("./",location.href).href;await Promise.all(regs.filter(r=>r.scope===scope).map(r=>r.unregister()));}
+  if("caches" in window){const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith("pickyla-")).map(k=>caches.delete(k)));}
+ }catch(e){console.warn("Pickyla refresh:",e);}
+ location.replace("./index.html?release=28trio3&refresh="+Date.now()+"#programs");
+};
+</script></body></html>
