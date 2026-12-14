@@ -118,6 +118,7 @@ function renderPromoConnectionFallback(grid){
   const backup=[
     {type:'one',name:'1-ON-1',players:'PRIVATE COACHING',price:'₱2,000',bonus:'Save ₱400'},
     {type:'duo',name:'DUO',players:'2 PLAYERS',price:'₱3,000',bonus:'Save ₱600'},
+    {type:'trio',name:'TRIO',players:'3 PLAYERS',price:'₱4,000',bonus:'Save ₱800'},
     {type:'group',name:'GROUP TRAINING',players:'4 PLAYERS',price:'₱5,000',bonus:'+₱1,000 per additional player'}
   ];
   grid.innerHTML='<div class="pickyla-promo-offline-note" role="status"><strong>Having trouble connecting to the live schedule.</strong> These are the advertised promo packages. Booking and current availability are temporarily locked until we reconnect.<button type="button" class="pickyla-promo-retry">Retry Connection</button></div>'+
@@ -176,16 +177,16 @@ async function loadPublicPrograms(){
     grid.innerHTML='<div class="public-loading">Coaching promos are being prepared. Regular coaching is available below.</div>';
     return;
   }
-  const kindOrder={one:0,duo:1,group:2};
-  const ordered=[...publicPrograms].sort((a,b)=>(kindOrder[a.package_format]??3)-(kindOrder[b.package_format]??3));
+  const kindOrder={one:0,duo:1,trio:2,group:3};
+  const ordered=[...publicPrograms].sort((a,b)=>(kindOrder[a.package_format]??4)-(kindOrder[b.package_format]??4));
   grid.innerHTML="";
   ordered.forEach(p=>{
-    const type=p.package_format||(/group/i.test(p.name)?"group":/duo/i.test(p.name)?"duo":"one");
+    const type=p.package_format||(/group/i.test(p.name)?"group":/trio/i.test(p.name)?"trio":/duo/i.test(p.name)?"duo":"one");
     const sessionHours=Number(p.session_count||0)*Number(p.session_duration_hours||0);
-    const formatNames={one:"1-ON-1",duo:"DUO",group:"GROUP TRAINING"};
-    const icons={one:"♙",duo:"♙ ♙",group:"♙ ♙ ♙"};
-    const persons={one:"PRIVATE COACHING",duo:"2 PLAYERS",group:(Number(p.package_min_participants||4))+" PLAYERS PER GROUP"};
-    const save={one:"Save ₱400",duo:"Save ₱600"};
+    const formatNames={one:"1-ON-1",duo:"DUO",trio:"TRIO",group:"GROUP TRAINING"};
+    const icons={one:"♙",duo:"♙ ♙",trio:"♙ ♙ ♙",group:"♙ ♙ ♙ ♙"};
+    const persons={one:"PRIVATE COACHING",duo:"2 PLAYERS",trio:"3 PLAYERS",group:(Number(p.package_min_participants||4))+" PLAYERS PER GROUP"};
+    const save={one:"Save ₱400",duo:"Save ₱600",trio:"Save ₱800"};
     const extra=Number(p.package_additional_player_price||0);
     const extras=type==="group"&&extra>0?
       '<span class="pickyla-promo-extra">+'+pesoPublic(extra)+' per additional player</span>':'';
@@ -197,7 +198,7 @@ async function loadPublicPrograms(){
     card.className="public-program-card pickyla-promo-card pickyla-promo-"+type;
     card.dataset.programId=p.id;
     card.innerHTML=
-      '<span class="pickyla-promo-card-topline">'+(type==="duo"?"BETTER TOGETHER":type==="group"?"TRAIN AS A TEAM":"PERSONAL COACHING")+'</span>'+
+      '<span class="pickyla-promo-card-topline">'+(type==="duo"?"BETTER TOGETHER":type==="trio"?"THREE PLAYERS, ONE TEAM":type==="group"?"TRAIN AS A TEAM":"PERSONAL COACHING")+'</span>'+
       '<div class="pickyla-promo-card-symbol" aria-hidden="true">'+icons[type]+'</div>'+
       '<h3>'+escapePublic(formatNames[type])+'</h3>'+
       '<span class="pickyla-promo-format">'+escapePublic(persons[type])+'</span>'+
@@ -208,7 +209,7 @@ async function loadPublicPrograms(){
         '<div><span aria-hidden="true">✓</span> 5 paid hours + 1 FREE hour</div>'+
         '<div><span aria-hidden="true">✓</span> '+escapePublic(p.session_count)+' coaching days × '+escapePublic(p.session_duration_hours)+' consecutive hours</div>'+
         '<div><span aria-hidden="true">✓</span> '+sessionHours+' hours total • Valid within 14 days</div>'+
-        (type==="group"?'<div><span aria-hidden="true">✓</span> '+pesoPublic(Number(p.fixed_price)/Math.max(1,Number(p.package_min_participants||4)))+' per player at base group size</div>':type==="duo"?'<div><span aria-hidden="true">✓</span> '+pesoPublic(Number(p.fixed_price)/2)+' per player</div>':'')+
+        (type==="group"?'<div><span aria-hidden="true">✓</span> '+pesoPublic(Number(p.fixed_price)/Math.max(1,Number(p.package_min_participants||4)))+' per player at base group size</div>':(type==="duo"||type==="trio")?'<div><span aria-hidden="true">✓</span> '+pesoPublic(Number(p.fixed_price)/Number(p.package_min_participants))+' per player</div>':'')+
       '</div>'+
       '<div class="pickyla-promo-savings">'+(save[type]||'GROUP VALUE PACKAGE')+'</div>'+
       extras+

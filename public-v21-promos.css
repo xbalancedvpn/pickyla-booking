@@ -60,3 +60,8 @@ html{scroll-behavior:smooth}
 @media(max-width:1000px){#programs .pickyla-promo-spotlight{grid-template-columns:1fr} .pickyla-promo-highlights{max-width:680px;width:100%}.pickyla-promo-terms{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){#programs.pickyla-promo-section{padding-left:15px;padding-right:15px}#programs .pickyla-promo-spotlight{margin-left:-15px;margin-right:-15px;padding:30px 22px 24px;border-radius:0 0 22px 22px} .pickyla-promo-intro h2{font-size:clamp(40px,9vw,58px)}.pickyla-promo-list-heading{align-items:start;flex-direction:column}.pickyla-promo-highlights{gap:5px}.pickyla-promo-highlight{padding:15px 5px;gap:6px}.pickyla-promo-highlight strong{font-size:29px}.pickyla-promo-highlight small{font-size:8px}.pickyla-promo-terms{grid-template-columns:1fr 1fr;gap:8px;padding:14px}.pickyla-promo-terms span{font-size:10px}#programs .pickyla-promo-card{padding:23px 19px}.pickyla-promo-hero-link{max-width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pickyla-promo-hero-link,.pickyla-promo-explore,.pickyla-promo-card .program-interest{transition:none}}
+
+/* Four promo formats: responsive 4/2/1 card layout. */
+@media(min-width:1100px){#programs .pickyla-promo-card-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#programs .pickyla-promo-card{padding-inline:15px}#programs .pickyla-promo-card h3{font-size:clamp(21px,2.15vw,28px)}}
+@media(min-width:651px) and (max-width:1099px){#programs .pickyla-promo-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#programs .pickyla-promo-offline-note{grid-column:1/-1}

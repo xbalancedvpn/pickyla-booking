@@ -43,7 +43,7 @@ async function programs(){
   form.appendChild(title);
   const type=document.createElement('label');type.textContent='Package format';
   const picker=document.createElement('select');picker.name='format';
-  for(const [id,name] of [['one','1-on-1'],['duo','Duo'],['group','Group']]){
+  for(const [id,name] of [['one','1-on-1'],['duo','Duo'],['trio','Trio'],['group','Group']]){
     const opt=document.createElement('option');opt.value=id;opt.textContent=name;opt.selected=id===p.package_format;picker.appendChild(opt);
   }
   type.appendChild(picker);form.appendChild(type);
@@ -58,6 +58,7 @@ async function programs(){
     const onFormat=()=>{
     if(picker.value==='one'){form.elements.min.value='1';form.elements.max.value='1';}
     if(picker.value==='duo'){form.elements.min.value='2';form.elements.max.value='2';}
+    if(picker.value==='trio'){form.elements.min.value='3';form.elements.max.value='3';}
     if(picker.value==='group'&&Number(form.elements.min.value)<4){form.elements.min.value='4';form.elements.max.value='12';}
   };picker.onchange=onFormat;
   const toggle=document.createElement('label');toggle.className='pkg-v21-switch';
@@ -165,7 +166,7 @@ async function createConfirmationCard(r,slots){
  ctx.fillStyle='#758294';ctx.font='800 17px system-ui,sans-serif';ctx.fillText('PACKAGE AVAILED',83,303);
  ctx.fillStyle='#162436';ctx.font='800 32px system-ui,sans-serif';drawFit(ctx,r.program_name,83,345,620);
  ctx.fillStyle='#65748a';ctx.font='700 17px system-ui,sans-serif';
- const format={one:'1-on-1 Private Coaching',duo:'Duo Coaching',group:'Group Coaching'}[r.format]||'Coaching';
+ const format={one:'1-on-1 Private Coaching',duo:'Duo Coaching',trio:'Trio Coaching',group:'Group Coaching'}[r.format]||'Coaching';
  ctx.fillText(format+'  •  '+slotsSorted.length+' coaching days',83,385);
  ctx.fillStyle='#758294';ctx.font='800 17px system-ui,sans-serif';ctx.fillText('BOOKING REFERENCE',83,438);
  ctx.fillStyle='#142338';ctx.font='800 27px system-ui,sans-serif';ctx.fillText(r.reference,83,469);

@@ -75,12 +75,12 @@
   }
   function checkoutEnabled(){return !!(state.program?.package_booking_enabled&&state.settings&&state.settings.enabled&&state.settings.qr_image_url&&state.settings.account_name&&state.settings.bank_name&&state.settings.messenger_url);}
   function priceFor(){const p=state.program;if(!p)return 0;const extra=p.package_format==='group'?Math.max(0,headcount()-Number(p.package_min_participants||4))*Number(p.package_additional_player_price||0):0;return Number(p.fixed_price||0)+extra;}
-  function headcount(){return state.type==='one'?1:state.type==='duo'?2:state.count;}
+  function headcount(){return state.type==='one'?1:state.type==='duo'?2:state.type==='trio'?3:state.count;}
   function renderTypes(){
     const p=state.program;if(!p)return;
     state.type=p.package_format||'one';
     state.count=p.package_min_participants||1;
-    const title={one:'1-on-1 Coaching',duo:'Duo Coaching',group:'Group Coaching'}[state.type]||'Coaching';
+    const title={one:'1-on-1 Coaching',duo:'Duo Coaching',trio:'Trio Coaching',group:'Group Coaching'}[state.type]||'Coaching';
     P('pkgV21Types').innerHTML='<div class="pkg-v21-format-info"><strong>'+esc(title)+'</strong><small>'+money(p.fixed_price)+' for the full program</small></div>';
     const group=P('pkgV21GroupWrap'),sel=P('pkgV21GroupCount');
     group.classList.toggle('hidden',state.type!=='group');
