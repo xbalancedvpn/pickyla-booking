@@ -21,6 +21,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  public-dns-check:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Check public DNS without any override
+        shell: bash
+        run: |
+          mkdir -p browser-results
+          bash .github/browser-tests/check-origin.sh public | tee browser-results/public-dns.log
+      - name: Upload DNS diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pickyla-public-dns-${{ github.run_id }}
+          path: browser-results/
+          retention-days: 7
   live-browser-tests:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     strategy:
@@ -49,6 +70,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check origin and prepare runner-only fallback if needed
+        shell: bash
+        run: |
+          mkdir -p browser-results
+          bash .github/browser-tests/check-origin.sh browser | tee browser-results/origin-diagnostics.log
       - name: Install pinned browser test dependency
         run: npm install --no-save --package-lock=false playwright@1.56.1
       - name: Install browser on Linux

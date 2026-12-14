@@ -21,7 +21,7 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 page.setDefaultTimeout(30000);
-const diagnostics = { profile: target, engine: browser.version(), url: base.origin, checks: [], pageErrors: [], consoleErrors: [], failedRequests: [], responses: [] };
+const diagnostics = { profile: target, engine: browser.version(), url: base.origin, dnsMode: process.env.PICKYLA_DNS_MODE || 'unknown', checks: [], pageErrors: [], consoleErrors: [], failedRequests: [], responses: [] };
 const mark = (name, extra={}) => { diagnostics.checks.push({ name, ...extra }); console.log('PASS: ' + name, JSON.stringify(extra)); };
 const safeUrl = raw => { try { const u = new URL(raw); return u.origin + u.pathname; } catch { return ''; } };
 page.on('pageerror', e => diagnostics.pageErrors.push(String(e.message).slice(0,300)));
@@ -124,7 +124,7 @@ try {
  await page.screenshot({path:path.join(artifact,'failure.png'),fullPage:true,animations:'disabled',timeout:10000}).catch(()=>{});
 } finally{
  await fs.writeFile(path.join(artifact,'diagnostics.json'),JSON.stringify(diagnostics,null,2));
- console.log('BROWSER_RESULT '+JSON.stringify({profile:target,result:diagnostics.result,release:diagnostics.release,checks:diagnostics.checks,serviceWorkerBefore:diagnostics.serviceWorkerBefore,serviceWorkerAfter:diagnostics.serviceWorkerAfter,pageErrors:diagnostics.pageErrors,failure:diagnostics.failure}));
+ console.log('BROWSER_RESULT '+JSON.stringify({profile:target,result:diagnostics.result,dnsMode:diagnostics.dnsMode,release:diagnostics.release,checks:diagnostics.checks,serviceWorkerBefore:diagnostics.serviceWorkerBefore,serviceWorkerAfter:diagnostics.serviceWorkerAfter,pageErrors:diagnostics.pageErrors,failure:diagnostics.failure}));
  await browser.close();
 }
 if(failure) process.exitCode=1;
