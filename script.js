@@ -178,10 +178,20 @@ async function loadPublicPrograms(){
     return;
   }
   const kindOrder={one:0,duo:1,trio:2,group:3};
-  const ordered=[...publicPrograms].sort((a,b)=>(kindOrder[a.package_format]??4)-(kindOrder[b.package_format]??4));
+  const promoFormat=p=>{
+    const raw=String(p.package_format||"").trim().toLowerCase();
+    if(Object.prototype.hasOwnProperty.call(kindOrder,raw))return raw;
+    const name=String(p.name||"");
+    if(/trio/i.test(name))return "trio";
+    if(/duo/i.test(name))return "duo";
+    if(/group/i.test(name))return "group";
+    const n=Number(p.package_min_participants||1);
+    return n>=4?"group":n===3?"trio":n===2?"duo":"one";
+  };
+  const ordered=[...publicPrograms].sort((a,b)=>kindOrder[promoFormat(a)]-kindOrder[promoFormat(b)]);
   grid.innerHTML="";
   ordered.forEach(p=>{
-    const type=p.package_format||(/group/i.test(p.name)?"group":/trio/i.test(p.name)?"trio":/duo/i.test(p.name)?"duo":"one");
+    const type=promoFormat(p);
     const sessionHours=Number(p.session_count||0)*Number(p.session_duration_hours||0);
     const formatNames={one:"1-ON-1",duo:"DUO",trio:"TRIO",group:"GROUP TRAINING"};
     const icons={one:"♙",duo:"♙ ♙",trio:"♙ ♙ ♙",group:"♙ ♙ ♙ ♙"};
@@ -242,5 +252,5 @@ document.querySelectorAll("#goalOptions button").forEach(b=>b.onclick=()=>choose
 loadPublicPrograms();loadTestimonials();loadLiveAvailabilityIndicator();
 
 // PWA: static shell only. Supabase data remains network-fresh.
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js",{updateViaCache:"none"}).catch(()=>{}));}
 let deferredInstallPrompt=null;const installBtn=document.getElementById("installPickylaBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;if(installBtn)installBtn.classList.remove("hidden");});if(installBtn)installBtn.onclick=async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installBtn.classList.add("hidden");};window.addEventListener("appinstalled",()=>{if(installBtn)installBtn.classList.add("hidden");});
